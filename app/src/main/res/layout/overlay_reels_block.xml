@@ -8,10 +8,11 @@
     <TextView
         android:id="@+id/textView"
         android:layout_width="wrap_content"
-        android:layout_height="85dp"
+        android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="☹️"
+        android:text="Feed nascosto\nStorie e messaggi restano disponibili"
         android:textAlignment="center"
-        android:textSize="48sp" />
+        android:textSize="16sp"
+        android:textColor="#88FFFFFF" />
 
 </FrameLayout>

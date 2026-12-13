@@ -43,11 +43,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateUI() {
         if (isAccessibilityServiceEnabled()) {
-            statusText.text = "FeedLock is active"
+            statusText.text = "FeedLock è attivo"
             enableButton.visibility = View.GONE
-            usernameSection.visibility = View.VISIBLE
+            usernameSection.visibility = View.GONE
         } else {
-            statusText.text = "Accessibility permission required"
+            statusText.text = "Serve il permesso di Accessibilità"
             enableButton.visibility = View.VISIBLE
             usernameSection.visibility = View.GONE
         }

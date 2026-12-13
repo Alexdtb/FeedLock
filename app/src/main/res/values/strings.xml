@@ -1,4 +1,4 @@
 <resources>
     <string name="app_name">FeedLock</string>
-    <string name="accessibility_service_description">FeedLock monitors foreground apps to block Instagram feed access.</string>
+    <string name="accessibility_service_description">FeedLock legge quale schermata di Instagram è aperta per nascondere feed, Reel ed Esplora. Non ha accesso a internet e non salva nulla.</string>
 </resources>

@@ -1,3 +1,20 @@
+# FeedLock — fork santaera
+
+Fork di [caasion/FeedLock](https://github.com/caasion/FeedLock) (MIT). Differenze rispetto all'originale:
+
+- **Storie disponibili**: sulla Home il feed viene coperto ma la barra delle Storie resta visibile e utilizzabile.
+- **Reel bloccati**: aprendo la tab Reel si torna automaticamente alla Home.
+- **Esplora coperto**: la griglia di Esplora è nascosta, ma la barra di ricerca funziona (i risultati si vedono).
+- **Liberi**: DM, visualizzatore Storie, profili (anche aperti da Home/Esplora), post singoli, notifiche.
+- Riconoscimento delle schermate tramite view ID di Instagram (indipendente dalla lingua) con fallback IT/EN.
+- Niente redirect forzato ai DM all'apertura; app id `com.santaera.feedlock`, convive con l'originale.
+- Nessun permesso INTERNET.
+
+**Debug**: le build debug scrivono l'albero della schermata nel log a ogni cambio di schermata:
+`adb logcat -s FeedLock`. Se Instagram cambia i view ID, si correggono le liste in cima a `FeedLockService.kt`.
+
+---
+
 # FeedLock
 
 ![Demo](demo.gif)

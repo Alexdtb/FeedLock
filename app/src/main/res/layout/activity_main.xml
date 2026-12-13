@@ -12,7 +12,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
         android:gravity="center"
-        android:text="Enable Feedlock"
+        android:text="Attiva FeedLock"
         android:textSize="30sp" />
 
     <TextView
@@ -20,7 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginBottom="24dp"
-        android:text="1. Open accessibility settings \n2. Tap Installed Apps \n3. Tap FeedLock \n4. Tap the switch to turn it on \n5. Click allow when prompted"
+        android:text="1. Apri le impostazioni di Accessibilità \n2. Tocca App installate \n3. Tocca FeedLock \n4. Attiva l\'interruttore \n5. Tocca Consenti"
         android:textAlignment="textStart"
         android:textSize="18sp" />
 
@@ -28,7 +28,7 @@
         android:id="@+id/enableButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Open accessibility settings"/>
+        android:text="Apri impostazioni Accessibilità"/>
 
     <LinearLayout
         android:id="@+id/usernameSection"
