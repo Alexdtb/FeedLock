@@ -42,7 +42,7 @@ class FeedLockService : AccessibilityService() {
 
     // Bottom navigation tabs (view IDs, then fallback content descriptions EN/IT)
     private val tabIds = mapOf(
-        Screen.HOME to listOf("feed_tab"),
+        Screen.HOME to listOf("feed_switcher", "feed_tab"),
         Screen.REELS to listOf("clips_tab"),
         Screen.EXPLORE to listOf("search_tab"),
     )
@@ -53,8 +53,12 @@ class FeedLockService : AccessibilityService() {
     )
 
     // Stories tray on Home (the overlay starts right below it)
-    private val storiesTrayIds = listOf("reels_tray_container", "stories_tray", "reels_tray")
-    private val storyWords = listOf("story", "stories", "storia", "storie")
+    private val storiesTrayIds = listOf("clips_stories_tray_container", "reels_tray_container", "stories_tray", "reels_tray")
+    private val storyWords = listOf("story", "stories", "storia", "storie", "tray container")
+
+    // Instagram 4xx: the Reels tab is gone, Reels live in Home under a "Feed | For you" switch
+    private val forYouLabels = listOf("for you", "per te")
+    private val clipsViewerIds = listOf("clips_viewer_view_pager", "root_clips_layout")
 
     // Search bar on the Explore tab
     private val searchBarIds = listOf("action_bar_search_edit_text", "search_edit_text")
@@ -137,6 +141,7 @@ class FeedLockService : AccessibilityService() {
                 bounceFromReels(root)
             }
             Screen.HOME -> {
+                if (isForYouSelected(root)) bounceFromForYou(root)
                 val top = storiesTrayBottom(root, screenH)
                 showFeedOverlay(top, navTop)
             }
@@ -272,6 +277,11 @@ class FeedLockService : AccessibilityService() {
         }
         if (maxBottom > 0) return maxBottom
         // Tray scrolled away: cover everything below the top app bar
+        for (node in root.findAccessibilityNodeInfosByViewId(igId("merged_feeds_action_bar"))) {
+            if (!node.isVisibleToUser) continue
+            node.getBoundsInScreen(bounds)
+            if (bounds.bottom in 1 until screenH / 2) return bounds.bottom
+        }
         return (screenH * 0.10).toInt()
     }
 
@@ -317,7 +327,9 @@ class FeedLockService : AccessibilityService() {
         showMessageOverlay()
 
         // Preferred: tap the Home tab (stays inside the app, Stories visible)
-        val home = root.findAccessibilityNodeInfosByViewId(igId("feed_tab")).firstOrNull { it.isVisibleToUser }
+        val home = tabIds.getValue(Screen.HOME).asSequence()
+            .flatMap { root.findAccessibilityNodeInfosByViewId(igId(it)).asSequence() }
+            .firstOrNull { it.isVisibleToUser }
         val clicked = home?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
         if (!clicked) {
             // Fallback: open the DM inbox via deep link
@@ -330,6 +342,43 @@ class FeedLockService : AccessibilityService() {
             }
         }
         handler.postDelayed({ hideMessageOverlay() }, 1200)
+    }
+
+    /** Home's "For you" tab is the Reels feed. */
+    private fun isForYouSelected(root: AccessibilityNodeInfo): Boolean {
+        val titles = root.findAccessibilityNodeInfosByViewId(igId("tab_title"))
+        val selected = titles.firstOrNull { it.isVisibleToUser && it.isSelected }
+        if (selected != null) {
+            val t = (selected.text ?: selected.contentDescription)?.toString()?.lowercase()?.trim()
+            return t in forYouLabels
+        }
+        return clipsViewerIds.any { id ->
+            root.findAccessibilityNodeInfosByViewId(igId(id)).any { it.isVisibleToUser }
+        }
+    }
+
+    private fun bounceFromForYou(root: AccessibilityNodeInfo) {
+        val now = System.currentTimeMillis()
+        if (now - lastRedirect < REDIRECT_COOLDOWN_MS) return
+        lastRedirect = now
+
+        val feedTab = root.findAccessibilityNodeInfosByViewId(igId("tab_title")).firstOrNull {
+            it.isVisibleToUser &&
+                (it.text ?: it.contentDescription)?.toString()?.lowercase()?.trim() !in forYouLabels
+        }
+        var target = feedTab
+        while (target != null && !target.isClickable) target = target.parent
+        val clicked = target?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true
+        Log.d(TAG, "For you -> Feed (clicked=$clicked)")
+        if (!clicked) {
+            // Fallback: open the DM inbox
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, "instagram://direct-inbox".toUri())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (e: Exception) {
+                Log.e(TAG, "Deep link failed: ${e.message}")
+            }
+        }
     }
 
     private fun overlayParams(height: Int, top: Int, touchable: Boolean) = WindowManager.LayoutParams(
