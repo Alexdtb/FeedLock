@@ -8,7 +8,7 @@ FeedLock is an Android accessibility service app that blocks the parts of Instag
 
 | Accessible ✔️ | Blocked ❌ | 
 |---|---|
-| DMs, Profiles | Home feed, Reels, Explore | 
+| DMs, Stories, Profiles, Search | Home feed, Reels, Explore | 
 
 ## How it works
 
@@ -36,9 +36,9 @@ FeedLock is not on the Google Play Store. You'll need to sideload it.
 
 ## A note on stories
 
-Stories are not currently accessible through FeedLock. This is a known limitation.
+Stories are available: the Home feed is covered, but the Stories tray above it stays visible and tappable.
 
-My suggestion: Go on web view if you really do want to see people's stories.
+FeedLock finds the tray through Instagram's internal view IDs, so a future Instagram update may require updating the ID lists at the top of `FeedLockService.kt`.
 
 ## Privacy
 
